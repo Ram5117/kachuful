@@ -1,0 +1,41 @@
+# Render Blueprint for Kachuful (Judgement)
+# Docs: https://render.com/docs/blueprint-spec
+
+services:
+  # 1. Real-time Node.js + Socket.IO game server (Free plan, Singapore region)
+  - type: web
+    runtime: node
+    name: kachuful-server
+    plan: free
+    region: singapore
+    branch: main
+    autoDeploy: true
+    buildCommand: npm ci --include=dev && npm run build -w @kachuful/shared && npm run build -w @kachuful/engine && npm run build -w @kachuful/server
+    startCommand: npm run start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # Comma-separated frontend URL(s) allowed by CORS (no wildcard "*" in production).
+      # After the first Blueprint deploy, set this to your Static Site URL, e.g.:
+      # https://kachuful-web.onrender.com
+      - key: CLIENT_ORIGIN
+        sync: false
+
+  # 2. React + Vite frontend Static Site (Free)
+  - type: web
+    runtime: static
+    name: kachuful-web
+    branch: main
+    autoDeploy: true
+    buildCommand: npm ci --include=dev && npm run build -w @kachuful/shared && npm run build -w @kachuful/engine && npm run build -w @kachuful/client
+    staticPublishPath: apps/client/dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      # URL of the deployed kachuful-server Web Service, e.g.:
+      # https://kachuful-server.onrender.com
+      - key: VITE_SERVER_URL
+        sync: false

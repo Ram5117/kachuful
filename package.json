@@ -1,0 +1,21 @@
+{
+  "name": "kachuful",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n server,client -c cyan,magenta \"npm run dev -w @kachuful/server\" \"npm run dev -w @kachuful/client\"",
+    "test": "npm test -w @kachuful/engine && npm test -w @kachuful/server",
+    "build": "npm run build -w @kachuful/shared && npm run build -w @kachuful/engine && npm run build -w @kachuful/client && npm run build -w @kachuful/server",
+    "start": "npm run start -w @kachuful/server",
+    "smoke-test": "node scripts/smoke-test.mjs",
+    "typecheck": "npm run typecheck -w @kachuful/shared && npm run typecheck -w @kachuful/engine && npm run typecheck -w @kachuful/server && npm run typecheck -w @kachuful/client"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "typescript": "^5.7.3"
+  }
+}
