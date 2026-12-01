@@ -16,7 +16,6 @@ export function HomeScreen() {
     clearError,
   } = useGameStore();
   const [name, setName] = useState(savedName);
-  const [nameTouched, setNameTouched] = useState(false);
   const [roomCode, setRoomCode] = useState('');
   const [showRules, setShowRules] = useState(false);
 
@@ -38,7 +37,6 @@ export function HomeScreen() {
 
   const handleCreate = async (e: FormEvent) => {
     e.preventDefault();
-    setNameTouched(true);
     if (!nameValidation.valid) return;
     clearError();
     await createRoom(nameValidation.sanitized);
@@ -46,7 +44,6 @@ export function HomeScreen() {
 
   const handleJoin = async (e: FormEvent) => {
     e.preventDefault();
-    setNameTouched(true);
     if (!nameValidation.valid || normalizedCode.length !== 5) return;
     clearError();
     await joinRoom(normalizedCode, nameValidation.sanitized);
@@ -104,15 +101,11 @@ export function HomeScreen() {
               autoComplete="name"
               maxLength={20}
               value={name}
-              onChange={(e) => {
-                setNameTouched(true);
-                setName(e.target.value);
-              }}
-              onBlur={() => setNameTouched(true)}
+              onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Meet"
               className="w-full min-h-[48px] rounded-xl bg-slate-100 border-2 border-slate-300 px-3.5 py-2.5 text-base text-black font-semibold placeholder:text-slate-400 focus:outline-none focus:border-[#000A3D]"
             />
-            {nameTouched && !nameValidation.valid && (
+            {!nameValidation.valid && (
               <p role="alert" className="mt-1.5 text-xs font-semibold text-[#E4002B]">
                 {nameValidation.error}
               </p>
