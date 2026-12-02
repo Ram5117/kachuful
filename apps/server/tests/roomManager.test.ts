@@ -74,6 +74,8 @@ describe('RoomManager', () => {
     });
 
     const { room, player: admin } = await mgr.createRoom('  meet\u0001  ', 'sock-1');
+    expect(room.settings.scoringModel).toBe('tricks_times_ten');
+    expect(room.settings.zeroBidBonusTen).toBe(true);
     expect(room.roomCode).toHaveLength(ROOM_CODE_LENGTH);
     expect(room.roomCode).not.toMatch(/[0O1IL]/);
     expect(admin.name).toBe('meet');

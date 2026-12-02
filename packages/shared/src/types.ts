@@ -19,7 +19,7 @@ export interface RoomSettings {
   fixedCards: number; // used when cardMode === 'fixed' (default 5)
   totalRounds: number; // used when cardMode === 'fixed' (default 8)
   lastBidderRestriction: boolean; // default true
-  scoringModel: ScoringModel; // default 'ten_plus_tricks'
+  scoringModel: ScoringModel; // default 'tricks_times_ten'
   zeroBidBonusTen: boolean; // sub-option for 'tricks_times_ten', default true
   highestBidderChoosesTrump: boolean; // default false
   rotateDealer: boolean; // default true
@@ -33,7 +33,7 @@ export const DEFAULT_ROOM_SETTINGS: RoomSettings = {
   fixedCards: 5,
   totalRounds: 8,
   lastBidderRestriction: true,
-  scoringModel: 'ten_plus_tricks',
+  scoringModel: 'tricks_times_ten',
   zeroBidBonusTen: true,
   highestBidderChoosesTrump: false,
   rotateDealer: true,

@@ -35,11 +35,7 @@ export function ScorecardModal() {
   const { players, settings, selfPlayerId } = roomState;
 
   const scoringShort =
-    settings.scoringModel === 'ten_plus_tricks'
-      ? 'Add 10'
-      : settings.zeroBidBonusTen
-        ? '×10 (0=10)'
-        : '×10';
+    settings.scoringModel === 'ten_plus_tricks' ? 'Add 10' : 'Multiply ×10';
 
   const progressPct =
     isRoundEnd && game.roundEndDeadline

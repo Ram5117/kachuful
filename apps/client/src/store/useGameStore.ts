@@ -7,11 +7,7 @@ import {
   type Suit,
 } from '@kachuful/shared';
 import { emitWithTimeout, getHealthUrl, getSocket } from '../lib/socket';
-import {
-  exitLandscapeFullscreen,
-  loadAutoLandscapeSetting,
-  saveAutoLandscapeSetting,
-} from '../lib/landscape';
+import { exitLandscapeFullscreen } from '../lib/landscape';
 import { preloadAllCardImages } from '../lib/cards';
 import { useChatStore } from './useChatStore';
 
@@ -36,11 +32,9 @@ interface GameStoreState {
   isScorecardOpen: boolean;
   dealNonce: number;
   initialized: boolean;
-  autoLandscapeEnabled: boolean;
 
   initSocket: () => void;
   wakeServer: () => Promise<void>;
-  setAutoLandscapeEnabled: (enabled: boolean) => void;
   clearError: () => void;
   setToast: (msg: string | null) => void;
   setSavedName: (name: string) => void;
@@ -54,7 +48,7 @@ interface GameStoreState {
   skipDisconnected: (targetPlayerId: string) => Promise<void>;
   placeBid: (bid: number) => Promise<void>;
   chooseTrump: (suit: Suit) => Promise<void>;
-  playCard: (cardId: string) => Promise<void>;
+  playCard: (cardId: string) => Promise<{ ok: boolean; error?: string }>;
   setScorecardOpen: (open: boolean) => void;
 }
 
@@ -132,15 +126,6 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   isScorecardOpen: false,
   dealNonce: 0,
   initialized: false,
-  autoLandscapeEnabled: loadAutoLandscapeSetting(),
-
-  setAutoLandscapeEnabled: (enabled) => {
-    saveAutoLandscapeSetting(enabled);
-    set({ autoLandscapeEnabled: enabled });
-    if (!enabled) {
-      void exitLandscapeFullscreen();
-    }
-  },
 
   wakeServer: async () => {
     if (inFlightWake) return inFlightWake;
@@ -436,8 +421,9 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     const socket = getSocket();
     const res = await emitWithTimeout((ack) => socket.emit('game:playCard', { cardId }, ack));
     if (!res.ok) {
-      set({ toastMessage: res.error });
+      return { ok: false, error: res.error };
     }
+    return { ok: true };
   },
 
   setScorecardOpen: (open) => {

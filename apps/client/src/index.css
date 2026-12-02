@@ -12,7 +12,6 @@
   --ink: #000000;
   --text-on-bg: #FFFFFF;
   --card-red: #E4002B;
-  --card-glow: rgba(255, 255, 255, 0.6);
 }
 
 html,
@@ -47,49 +46,57 @@ body {
   min-height: 100dvh;
 }
 
-@keyframes card-deal {
+@keyframes badge-pulse {
   0% {
-    opacity: 0;
-    transform: translateY(-20px) scale(0.9);
+    opacity: 0.65;
+  }
+  50% {
+    opacity: 1;
+    background-color: #FBBF24;
+    color: #000000;
   }
   100% {
     opacity: 1;
-    transform: translateY(0) scale(1);
   }
 }
 
-@keyframes card-play {
-  0% {
-    opacity: 0;
-    transform: translateY(18px) scale(0.88);
-  }
+@keyframes card-shake {
+  0%,
   100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-7px);
+  }
+  40% {
+    transform: translateX(7px);
+  }
+  60% {
+    transform: translateX(-5px);
+  }
+  80% {
+    transform: translateX(5px);
   }
 }
 
 @keyframes trump-pulse {
   0% {
-    transform: scale(1);
     box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7);
   }
   45% {
-    transform: scale(1.09);
-    box-shadow: 0 0 22px 6px rgba(255, 255, 255, 0.55);
+    box-shadow: 0 0 18px 4px rgba(255, 255, 255, 0.45);
   }
   100% {
-    transform: scale(1);
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
   }
 }
 
-.animate-card-deal {
-  animation: card-deal 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+.animate-badge-pulse {
+  animation: badge-pulse 550ms ease-out 1;
 }
 
-.animate-card-play {
-  animation: card-play 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+.animate-card-shake {
+  animation: card-shake 260ms ease-out 1;
 }
 
 .animate-trump-pulse {
@@ -111,27 +118,26 @@ body {
   padding-left: env(safe-area-inset-left, 0px);
   padding-right: env(safe-area-inset-right, 0px);
   --avatar: clamp(40px, 12dvh, 60px);
-  --trick-card-w: clamp(44px, 7.5dvh, 72px);
 }
 
 .game-viewport[data-player-group="5-6"] {
   --avatar: clamp(32px, 9.5dvh, 44px);
-  --trick-card-w: clamp(36px, 6.2dvh, 58px);
 }
 
 .hand-dock-safe {
   padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px));
 }
 
+/* One consistent size for hand cards and one for trick cards across every state */
 .hand-card-size {
-  height: clamp(84px, 21dvh, 144px);
+  height: clamp(72px, 21dvh, 144px);
   width: auto;
   aspect-ratio: 179 / 249;
 }
 
 .trick-card-size {
-  width: var(--trick-card-w, 44px);
-  height: auto;
+  height: clamp(60px, 15.5dvh, 112px);
+  width: auto;
   aspect-ratio: 179 / 249;
 }
 
@@ -163,33 +169,15 @@ body {
   }
 
   .hand-lane-pad {
-    padding-left: 120px;
-    padding-right: 120px;
-  }
-
-  .hand-card-size {
-    height: clamp(64px, 22dvh, 150px);
-  }
-}
-
-@media (orientation: landscape) and (max-height: 500px) {
-  .game-viewport {
-    --trick-card-w: clamp(42px, 12.2dvh, 50px);
-  }
-
-  .game-viewport[data-player-group="5-6"] {
-    --trick-card-w: clamp(34px, 10dvh, 40px);
-  }
-
-  .hand-card-size {
-    height: clamp(60px, 21dvh, 92px);
+    padding-left: 112px;
+    padding-right: 112px;
   }
 }
 
 @media (min-width: 900px) and (orientation: landscape) {
   .hand-lane-pad {
-    padding-left: 184px;
-    padding-right: 184px;
+    padding-left: 176px;
+    padding-right: 176px;
   }
 }
 

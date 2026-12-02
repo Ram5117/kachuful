@@ -1,26 +1,6 @@
-const AUTO_LANDSCAPE_STORAGE_KEY = 'kachuful_auto_landscape_v1';
-
 export function isIPhone(): boolean {
   if (typeof navigator === 'undefined') return false;
   return /iPhone/.test(navigator.userAgent);
-}
-
-export function loadAutoLandscapeSetting(): boolean {
-  try {
-    const raw = localStorage.getItem(AUTO_LANDSCAPE_STORAGE_KEY);
-    if (raw === 'false') return false;
-    return true;
-  } catch {
-    return true;
-  }
-}
-
-export function saveAutoLandscapeSetting(enabled: boolean): void {
-  try {
-    localStorage.setItem(AUTO_LANDSCAPE_STORAGE_KEY, enabled ? 'true' : 'false');
-  } catch {
-    // Ignore storage failures (e.g. private mode)
-  }
 }
 
 export function supportsAutoLandscapeDevice(): boolean {
@@ -30,9 +10,10 @@ export function supportsAutoLandscapeDevice(): boolean {
   const root = document.documentElement;
   if (typeof root?.requestFullscreen !== 'function') return false;
 
-  const orientation = (typeof screen !== 'undefined'
-    ? (screen.orientation as (ScreenOrientation & { lock?: (o: string) => Promise<void> }) | undefined)
-    : undefined);
+  const orientation =
+    typeof screen !== 'undefined'
+      ? (screen.orientation as (ScreenOrientation & { lock?: (o: string) => Promise<void> }) | undefined)
+      : undefined;
   if (typeof orientation?.lock !== 'function') return false;
 
   try {
@@ -55,8 +36,8 @@ export function isFullscreenActive(): boolean {
  * Initiates fullscreen synchronously from a user tap before any await/network call,
  * then locks orientation to landscape. Never runs on iPhone or desktop.
  */
-export function enterLandscapeFullscreenSync(enabled = loadAutoLandscapeSetting()): Promise<boolean> {
-  if (!enabled || !supportsAutoLandscapeDevice()) {
+export function enterLandscapeFullscreenSync(): Promise<boolean> {
+  if (!supportsAutoLandscapeDevice()) {
     return Promise.resolve(false);
   }
 

@@ -128,6 +128,8 @@ describe('rules', () => {
   });
 
   it('scores both scoring models accurately including zeroBidBonusTen and returns 0 on miss', () => {
+    expect(DEFAULT_ROOM_SETTINGS.scoringModel).toBe('tricks_times_ten');
+    expect(DEFAULT_ROOM_SETTINGS.zeroBidBonusTen).toBe(true);
     expect(calculateRoundPoints(3, 3, 'ten_plus_tricks')).toBe(13);
     expect(calculateRoundPoints(0, 0, 'ten_plus_tricks')).toBe(10);
     expect(calculateRoundPoints(2, 3, 'ten_plus_tricks')).toBe(0);

@@ -9,7 +9,6 @@ import { useGameStore } from '../store/useGameStore';
 
 export function FullscreenRestoreButton() {
   const roomState = useGameStore((s) => s.roomState);
-  const autoLandscapeEnabled = useGameStore((s) => s.autoLandscapeEnabled);
   const [isFullscreen, setIsFullscreen] = useState(isFullscreenActive);
   const [supported, setSupported] = useState(supportsAutoLandscapeDevice);
 
@@ -29,7 +28,7 @@ export function FullscreenRestoreButton() {
     };
   }, []);
 
-  if (!roomState || !autoLandscapeEnabled || !supported || isFullscreen) {
+  if (!roomState || !supported || isFullscreen) {
     return null;
   }
 
@@ -39,7 +38,7 @@ export function FullscreenRestoreButton() {
       data-testid="fullscreen-restore-btn"
       onClick={(e) => {
         e.stopPropagation();
-        void enterLandscapeFullscreenSync(true);
+        void enterLandscapeFullscreenSync();
       }}
       title="Enter fullscreen landscape"
       aria-label="Enter fullscreen landscape"

@@ -1,18 +1,23 @@
-import type { CSSProperties } from 'react';
+import { useRef, type CSSProperties, type PointerEvent } from 'react';
 import type { Card } from '@kachuful/shared';
 import { cardAltText, cardImage } from '../lib/cards';
+
+export const PLAY_ON_SINGLE_TAP = false;
 
 interface PlayingCardProps {
   card: Card;
   playable?: boolean;
   selected?: boolean;
   disabled?: boolean;
-  highlighted?: boolean;
+  winningHighlighted?: boolean;
+  dimmedInTrick?: boolean;
+  shaking?: boolean;
   compact?: boolean;
-  dealDelayMs?: number;
   variant?: 'hand' | 'trick';
   style?: CSSProperties;
+  elementRef?: (el: HTMLButtonElement | null) => void;
   onClick?: () => void;
+  onSwipePlay?: () => void;
 }
 
 export function PlayingCard({
@@ -20,39 +25,74 @@ export function PlayingCard({
   playable = false,
   selected = false,
   disabled = false,
-  highlighted = false,
+  winningHighlighted = false,
+  dimmedInTrick = false,
+  shaking = false,
   compact = false,
-  dealDelayMs = 0,
   variant = 'hand',
   style,
+  elementRef,
   onClick,
+  onSwipePlay,
 }: PlayingCardProps) {
-  const animClass = variant === 'trick' ? 'animate-card-play' : 'animate-card-deal';
   const sizeClass = compact ? 'trick-card-size' : 'hand-card-size';
+
+  const swipeStartRef = useRef<{ x: number; y: number; pointerId: number } | null>(null);
+  const swipeTriggeredRef = useRef(false);
 
   const interactiveClass = playable
     ? selected
-      ? 'cursor-pointer -translate-y-3.5 z-20'
-      : 'cursor-pointer active:scale-[0.98]'
-    : disabled
-      ? 'cursor-not-allowed'
-      : 'cursor-default';
+      ? 'cursor-pointer -translate-y-[14%] z-20'
+      : 'cursor-pointer'
+    : 'cursor-default';
 
   const filterValue = disabled
-    ? 'grayscale(50%) brightness(0.58)'
-    : selected
-      ? 'drop-shadow(0 0 16px rgba(255, 255, 255, 0.9))'
-      : playable || highlighted
-        ? 'drop-shadow(0 0 12px var(--card-glow))'
-        : 'drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35))';
+    ? 'grayscale(45%) brightness(0.75)'
+    : winningHighlighted
+      ? 'drop-shadow(0 8px 16px rgba(0, 0, 0, 0.65))'
+      : undefined;
+
+  const imgOpacity = disabled ? 0.45 : dimmedInTrick ? 0.75 : 1;
+
+  const handlePointerDown = (e: PointerEvent<HTMLButtonElement>) => {
+    if (!playable || variant !== 'hand') return;
+    swipeTriggeredRef.current = false;
+    swipeStartRef.current = { x: e.clientX, y: e.clientY, pointerId: e.pointerId };
+  };
+
+  const handlePointerMove = (e: PointerEvent<HTMLButtonElement>) => {
+    const start = swipeStartRef.current;
+    if (!start || start.pointerId !== e.pointerId || swipeTriggeredRef.current) return;
+    const dy = start.y - e.clientY;
+    const dx = Math.abs(e.clientX - start.x);
+    if (dy >= 26 && dy > dx) {
+      swipeTriggeredRef.current = true;
+      swipeStartRef.current = null;
+      e.stopPropagation();
+      onSwipePlay?.();
+    }
+  };
+
+  const clearPointer = () => {
+    swipeStartRef.current = null;
+  };
 
   return (
     <button
+      ref={elementRef}
       type="button"
       disabled={!playable}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={clearPointer}
+      onPointerCancel={clearPointer}
       onClick={(e) => {
         if (!playable) return;
         e.stopPropagation();
+        if (swipeTriggeredRef.current) {
+          swipeTriggeredRef.current = false;
+          return;
+        }
         onClick?.();
       }}
       data-card-id={card.id}
@@ -60,28 +100,23 @@ export function PlayingCard({
       aria-pressed={playable ? selected : undefined}
       style={{
         aspectRatio: '179 / 249',
-        animationDelay: variant === 'hand' && dealDelayMs > 0 ? `${dealDelayMs}ms` : undefined,
+        touchAction: playable ? 'none' : undefined,
         ...style,
       }}
       className={`relative block ${
         compact ? '' : 'min-w-[44px] min-h-[44px]'
-      } p-0 border-0 bg-transparent shrink-0 select-none transition-transform duration-150 focus:outline-none ${sizeClass} ${interactiveClass} ${animClass}`}
+      } p-0 border-0 bg-transparent shrink-0 select-none transition-transform duration-150 focus:outline-none ${sizeClass} ${interactiveClass} ${
+        shaking ? 'animate-card-shake' : ''
+      }`}
     >
-      {selected && (
-        <span
-          style={{ backgroundColor: 'var(--green)' }}
-          className="absolute -top-2.5 left-1/2 -translate-x-1/2 z-30 px-2 py-0.5 rounded-full text-[10px] font-bold text-white uppercase tracking-wide shadow whitespace-nowrap pointer-events-none"
-        >
-          Tap to play
-        </span>
-      )}
       <img
         src={cardImage(card.suit, card.rank)}
         alt={cardAltText(card.suit, card.rank)}
         draggable={false}
         style={{
           filter: filterValue,
-          opacity: disabled ? 0.65 : 1,
+          opacity: imgOpacity,
+          transition: 'opacity 180ms ease-out',
         }}
         className="w-full h-full object-contain block pointer-events-none select-none rounded-lg"
       />

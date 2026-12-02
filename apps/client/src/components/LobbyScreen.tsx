@@ -22,8 +22,6 @@ const TIMER_OPTIONS = [0, 15, 30, 45, 60] as const;
 export function LobbyScreen() {
   const {
     roomState,
-    autoLandscapeEnabled,
-    setAutoLandscapeEnabled,
     updateSettings,
     startGame,
     kickPlayer,
@@ -94,11 +92,7 @@ export function LobbyScreen() {
   const canStart = players.length >= 2 && !anyDisconnected && !isLoading;
 
   const scoringShort =
-    settings.scoringModel === 'ten_plus_tricks'
-      ? 'Add 10'
-      : settings.zeroBidBonusTen
-        ? '×10 (0=10)'
-        : '×10';
+    settings.scoringModel === 'ten_plus_tricks' ? 'Add 10' : 'Multiply ×10';
   const cardsShort =
     settings.cardMode === 'increasing'
       ? `1→${settings.maxCards}`
@@ -292,33 +286,6 @@ export function LobbyScreen() {
               </div>
             </div>
           )}
-
-          {/* Personal Setting: Auto Landscape (separate from host room rules, for every player) */}
-          <div className="px-3.5 py-1 border-t border-slate-100 flex items-center justify-between gap-2">
-            <div className="min-w-0">
-              <div className="text-sm font-semibold text-black">Auto landscape</div>
-              <div className="text-[11px] font-medium text-slate-500">
-                Fullscreen landscape on Android phones (saved on this device)
-              </div>
-            </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={autoLandscapeEnabled}
-              aria-label="Auto landscape"
-              data-testid="auto-landscape-toggle"
-              onClick={() => setAutoLandscapeEnabled(!autoLandscapeEnabled)}
-              className="min-w-[48px] min-h-[44px] flex items-center justify-end cursor-pointer shrink-0"
-            >
-              <span
-                className={`w-11 h-6 rounded-full p-0.5 transition-colors flex items-center ${
-                  autoLandscapeEnabled ? 'bg-[#4CBA63] justify-end' : 'bg-slate-300 justify-start'
-                }`}
-              >
-                <span className="w-5 h-5 rounded-full bg-white shadow" />
-              </span>
-            </button>
-          </div>
 
           {isAdmin && settingsOpen && (
             <div className="px-3.5 pb-3.5 pt-2 border-t border-slate-100 space-y-3 text-sm">

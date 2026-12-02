@@ -9,7 +9,6 @@ import { VersionBanner } from './VersionBanner';
 export function HomeScreen() {
   const {
     savedName,
-    autoLandscapeEnabled,
     createRoom,
     joinRoom,
     wakeServer,
@@ -49,7 +48,7 @@ export function HomeScreen() {
     e.preventDefault();
     if (!nameValidation.valid) return;
     // Request fullscreen synchronously inside the user tap before any await
-    void enterLandscapeFullscreenSync(autoLandscapeEnabled);
+    void enterLandscapeFullscreenSync();
     clearError();
     const ok = await createRoom(nameValidation.sanitized);
     if (!ok) {
@@ -61,7 +60,7 @@ export function HomeScreen() {
     e.preventDefault();
     if (!nameValidation.valid || normalizedCode.length !== 5) return;
     // Request fullscreen synchronously inside the user tap before any await
-    void enterLandscapeFullscreenSync(autoLandscapeEnabled);
+    void enterLandscapeFullscreenSync();
     clearError();
     const ok = await joinRoom(normalizedCode, nameValidation.sanitized);
     if (!ok) {
