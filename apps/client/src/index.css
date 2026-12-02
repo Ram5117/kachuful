@@ -12,6 +12,7 @@
   --ink: #000000;
   --text-on-bg: #FFFFFF;
   --card-red: #E4002B;
+  --card-glow: rgba(255, 255, 255, 0.62);
 }
 
 html,

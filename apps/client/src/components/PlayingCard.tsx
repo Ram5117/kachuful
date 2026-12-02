@@ -48,9 +48,13 @@ export function PlayingCard({
 
   const filterValue = disabled
     ? 'grayscale(45%) brightness(0.75)'
-    : winningHighlighted
-      ? 'drop-shadow(0 8px 16px rgba(0, 0, 0, 0.65))'
-      : undefined;
+    : selected
+      ? 'drop-shadow(0 0 16px rgba(255, 255, 255, 0.95))'
+      : winningHighlighted
+        ? 'drop-shadow(0 8px 16px rgba(0, 0, 0, 0.65)) drop-shadow(0 0 10px rgba(251, 191, 36, 0.55))'
+        : playable
+          ? 'drop-shadow(0 0 10px var(--card-glow))'
+          : undefined;
 
   const imgOpacity = disabled ? 0.45 : dimmedInTrick ? 0.75 : 1;
 
