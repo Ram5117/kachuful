@@ -181,6 +181,7 @@ export function GameTable() {
 
   return (
     <div
+      data-player-group={players.length >= 5 ? '5-6' : '2-4'}
       onClick={() => {
         setSelectedCardId(null);
         closeChat();
@@ -286,8 +287,8 @@ export function GameTable() {
         </div>
       )}
 
-      {/* Portrait Mobile Opponents Row (padded clear of corner floating buttons) */}
-      <div className="sm:hidden flex flex-wrap items-start justify-center gap-2.5 px-14 pt-2 z-10 shrink-0">
+      {/* Portrait Mobile Opponents Row (sits below top floating controls so 1-5 opponents never overlap them) */}
+      <div className="table-portrait-flex flex-wrap items-start justify-center gap-2.5 px-2 pt-[58px] z-10 shrink-0">
         {orderedOpponents.map((opp) => (
           <PlayerAvatar
             key={opp.id}
@@ -300,8 +301,8 @@ export function GameTable() {
         ))}
       </div>
 
-      {/* Landscape / Desktop Top Opponents Row */}
-      <div className="hidden sm:flex items-start justify-center gap-8 md:gap-12 px-28 pt-2 z-10 shrink-0">
+      {/* Landscape / Desktop Top Opponents Row (clear of left Back/Fullscreen and right Score/Chat buttons) */}
+      <div className="table-landscape-flex items-start justify-evenly gap-3 px-[108px] pt-1 z-10 shrink-0">
         {seats.top.map((opp) => (
           <PlayerAvatar
             key={opp.id}
@@ -314,10 +315,10 @@ export function GameTable() {
         ))}
       </div>
 
-      {/* Middle Arena: Left Opponents + Center Trick + Right Opponents */}
-      <main className="relative flex-1 flex items-center justify-between px-3 sm:px-6 md:px-10 min-h-0">
+      {/* Middle Arena: Left Opponents + Center Trick / Bidding + Right Opponents */}
+      <main className="relative flex-1 flex items-center justify-between px-1.5 sm:px-4 md:px-8 min-h-0">
         {/* Left Edge Opponents (landscape/desktop) */}
-        <div className="hidden sm:flex flex-col items-center justify-center gap-3 min-w-[84px] z-10">
+        <div className="table-landscape-flex flex-col items-center justify-center gap-2 min-w-[66px] z-10 shrink-0">
           {seats.left.map((opp) => (
             <PlayerAvatar
               key={opp.id}
@@ -330,16 +331,16 @@ export function GameTable() {
           ))}
         </div>
 
-        {/* Center Trick Pile & Turn Status */}
-        <div className="relative flex-1 flex flex-col items-center justify-center gap-1.5 px-2 min-h-0">
+        {/* Center Trick Pile, Turn Status & Compact Bidding Panel */}
+        <div className="relative flex-1 flex flex-col items-center justify-center gap-1 px-1 min-w-0 min-h-0">
           {game.phase === 'trick_end' && trickWinner ? (
-            <div className="px-4 py-1 rounded-full bg-amber-400 text-black font-bold text-xs sm:text-sm shadow-xl">
+            <div className="px-3.5 py-0.5 rounded-full bg-amber-400 text-black font-bold text-xs shadow-xl">
               {trickWinner.id === selfPlayerId
                 ? 'You won the trick!'
                 : `${trickWinner.name} won the trick!`}
             </div>
           ) : !isMyTurn && turnPlayer ? (
-            <div className="px-3.5 py-1 rounded-full bg-[#0B164D]/95 border border-white/25 text-white text-xs font-medium shadow">
+            <div className="px-3 py-0.5 rounded-full bg-[#0B164D]/95 border border-white/25 text-white text-[11px] sm:text-xs font-medium shadow truncate max-w-full">
               Waiting for <strong>{turnPlayer.name}</strong>
               {game.phase === 'bidding'
                 ? ' to bid…'
@@ -350,7 +351,7 @@ export function GameTable() {
           ) : null}
 
           {remainingSeconds !== null && (
-            <div className="w-40 h-1.5 rounded-full bg-[#0B164D] border border-white/25 overflow-hidden">
+            <div className="w-36 h-1.5 rounded-full bg-[#0B164D] border border-white/25 overflow-hidden shrink-0">
               <div
                 className={`h-full transition-all duration-200 ${
                   remainingSeconds <= 5 ? 'bg-[#E4002B]' : 'bg-[#4CBA63]'
@@ -360,14 +361,24 @@ export function GameTable() {
             </div>
           )}
 
+          {/* Compact Bidding Panel centered above hand (never covers seats or cards) */}
+          {game.phase === 'bidding' && isMyTurn && (
+            <BiddingModal
+              cardsInRound={game.cardsInRound}
+              trumpSuit={game.trumpSuit}
+              forbiddenBid={game.forbiddenBid}
+              onSelectBid={(bid) => void placeBid(bid)}
+            />
+          )}
+
           {/* Highest Bidder Chooses Trump */}
           {game.phase === 'choosing_trump' && isMyTurn && (
             <div
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-md rounded-[28px] bg-white text-black p-4 sm:p-5 shadow-2xl space-y-3 z-30"
+              className="w-full max-w-sm rounded-2xl bg-white text-black p-3 sm:p-4 shadow-2xl space-y-2 z-30"
             >
-              <h3 className="text-center font-bold text-sm sm:text-base">
-                You are the highest bidder! Pick Trump:
+              <h3 className="text-center font-bold text-xs sm:text-sm">
+                Highest bidder! Pick Trump:
               </h3>
               <div className="grid grid-cols-4 gap-2">
                 {(['S', 'D', 'C', 'H'] as Suit[]).map((suit) => (
@@ -375,10 +386,10 @@ export function GameTable() {
                     key={suit}
                     type="button"
                     onClick={() => void chooseTrump(suit)}
-                    className="min-h-[56px] flex flex-col items-center justify-center gap-1 rounded-2xl bg-slate-100 hover:bg-slate-200 border border-black/15 py-2.5 shadow cursor-pointer active:scale-95 transition"
+                    className="min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-black/15 py-1.5 shadow cursor-pointer active:scale-95 transition"
                   >
-                    <SuitIcon suit={suit} className="w-6 h-6 sm:w-7 sm:h-7" />
-                    <span className="text-[11px] font-bold text-black">{SUIT_META[suit].name}</span>
+                    <SuitIcon suit={suit} className="w-5 h-5 sm:w-6 sm:h-6" />
+                    <span className="text-[10px] font-bold text-black">{SUIT_META[suit].name}</span>
                   </button>
                 ))}
               </div>
@@ -387,10 +398,10 @@ export function GameTable() {
 
           {/* Current Trick Cards */}
           {(game.phase === 'playing' || game.phase === 'trick_end') && (
-            <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-5 px-2 py-1">
+            <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2.5 px-1 py-0.5">
               {game.currentTrick.length === 0 ? (
-                <div className="text-xs sm:text-sm text-white/90 font-medium bg-[#0B164D]/90 px-4 py-1.5 rounded-full border border-white/25">
-                  Trick {game.trickNumber} of {game.cardsInRound} — waiting for lead card
+                <div className="text-[11px] sm:text-xs text-white/90 font-medium bg-[#0B164D]/90 px-3 py-1 rounded-full border border-white/25 text-center">
+                  Trick {game.trickNumber}/{game.cardsInRound} — lead a card
                 </div>
               ) : (
                 game.currentTrick.map((play) => {
@@ -399,7 +410,7 @@ export function GameTable() {
                     game.phase === 'trick_end' &&
                     game.lastTrickWinningCardId === play.card.id;
                   return (
-                    <div key={play.card.id} className="flex flex-col items-center gap-1">
+                    <div key={play.card.id} className="flex flex-col items-center gap-0.5">
                       <PlayingCard
                         card={play.card}
                         variant="trick"
@@ -407,7 +418,8 @@ export function GameTable() {
                         highlighted={isWinnerCard}
                       />
                       <span
-                        className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full shadow ${
+                        title={owner?.name}
+                        className={`max-w-[52px] truncate text-[10px] font-bold px-1.5 py-[1px] rounded-full shadow ${
                           isWinnerCard
                             ? 'bg-amber-400 text-black'
                             : 'bg-[#0B164D] text-white border border-white/25'
@@ -424,7 +436,7 @@ export function GameTable() {
         </div>
 
         {/* Right Edge Opponents (landscape/desktop) */}
-        <div className="hidden sm:flex flex-col items-center justify-center gap-3 min-w-[84px] z-10">
+        <div className="table-landscape-flex flex-col items-center justify-center gap-2 min-w-[66px] z-10 shrink-0">
           {seats.right.map((opp) => (
             <PlayerAvatar
               key={opp.id}
@@ -440,12 +452,12 @@ export function GameTable() {
 
       {/* Bottom Area: YOUR TURN + Centered Hand + Bottom-left Self Avatar + Bottom-right Round/Trump */}
       <footer className="relative z-20 shrink-0">
-        {isMyTurn && (
-          <div className="flex justify-center mb-1 px-2">
+        {isMyTurn && game.phase !== 'bidding' && (
+          <div className="flex justify-center mb-0.5 px-2">
             <div
               data-testid="your-turn-pill"
               style={{ backgroundColor: 'var(--green)' }}
-              className="rounded-full px-5 py-1 text-white font-bold text-xs sm:text-sm uppercase tracking-wider shadow-lg"
+              className="rounded-full px-4 py-0.5 text-white font-bold text-[11px] sm:text-xs uppercase tracking-wider shadow-lg"
             >
               YOUR TURN
             </div>
@@ -453,7 +465,7 @@ export function GameTable() {
         )}
 
         {/* Portrait helper bar for Self Avatar + Round/Trump above hand on narrow portrait screens */}
-        <div className="flex sm:hidden items-end justify-between mb-1 px-3">
+        <div className="table-portrait-flex items-end justify-between mb-1 px-3">
           <PlayerAvatar
             player={self}
             isMe
@@ -473,7 +485,7 @@ export function GameTable() {
         {/* Bottom Dock: symmetrically padded hand container with safe-area bottom */}
         <div className="relative w-full">
           {/* Bottom-left Self Avatar (landscape/desktop) */}
-          <div className="hidden sm:block absolute left-4 bottom-2 z-20 hand-dock-safe">
+          <div className="table-landscape-block absolute left-2 sm:left-3 bottom-1 z-20 hand-dock-safe">
             <PlayerAvatar
               player={self}
               isMe
@@ -485,7 +497,7 @@ export function GameTable() {
           </div>
 
           {/* Symmetrically centered hand track */}
-          <div className="w-full px-2 sm:px-[168px] md:px-[188px]">
+          <div className="w-full hand-lane-pad overflow-hidden">
             <div
               ref={handTrackRef}
               data-testid="player-hand"
@@ -495,7 +507,7 @@ export function GameTable() {
               onPointerUp={() => setPeekingHand(false)}
               onPointerCancel={() => setPeekingHand(false)}
               onPointerLeave={() => setPeekingHand(false)}
-              className={`hand-dock-safe w-full flex items-end justify-center pt-2 transition-transform duration-[250ms] ease-out ${
+              className={`hand-dock-safe w-full flex items-end justify-center pt-4 transition-transform duration-[250ms] ease-out ${
                 isHandRaised ? 'translate-y-0' : 'translate-y-[54%] cursor-pointer'
               }`}
               title={!isMyTurn ? 'Press and hold to peek at your cards' : undefined}
@@ -537,7 +549,7 @@ export function GameTable() {
           </div>
 
           {/* Bottom-right Round & Trump Pill (landscape/desktop) */}
-          <div className="hidden sm:block absolute right-4 bottom-2 z-[60] hand-dock-safe">
+          <div className="table-landscape-block absolute right-2 sm:right-3 bottom-1 z-[60] hand-dock-safe">
             <RoundTrumpBadge
               roundNumber={game.roundNumber}
               totalRounds={game.totalRounds}
@@ -547,27 +559,6 @@ export function GameTable() {
           </div>
         </div>
       </footer>
-
-      {/* Bidding Modal */}
-      {game.phase === 'bidding' && isMyTurn && (
-        <>
-          <BiddingModal
-            players={players}
-            cardsInRound={game.cardsInRound}
-            trumpSuit={game.trumpSuit}
-            forbiddenBid={game.forbiddenBid}
-            onSelectBid={(bid) => void placeBid(bid)}
-          />
-          <div className="sm:hidden fixed right-3 bottom-3 z-[60]">
-            <RoundTrumpBadge
-              roundNumber={game.roundNumber}
-              totalRounds={game.totalRounds}
-              cardsInRound={game.cardsInRound}
-              trumpSuit={game.trumpSuit}
-            />
-          </div>
-        </>
-      )}
     </div>
   );
 }

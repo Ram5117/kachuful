@@ -8,6 +8,7 @@ import { EndScreen } from './components/EndScreen';
 import { ScorecardModal } from './components/ScorecardModal';
 import { ChatPopup } from './components/ChatPopup';
 import { ChatErrorBoundary } from './components/ChatErrorBoundary';
+import { FullscreenRestoreButton } from './components/FullscreenRestoreButton';
 
 export function App() {
   const { connectionStatus, roomState, toastMessage, setToast, initSocket } = useGameStore();
@@ -61,6 +62,7 @@ export function App() {
         )}
 
         <ScorecardModal />
+        <FullscreenRestoreButton />
         <ChatErrorBoundary>
           <ChatPopup />
         </ChatErrorBoundary>

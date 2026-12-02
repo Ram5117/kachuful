@@ -14,6 +14,7 @@ import {
 import type { CardMode, ScoringModel } from '@kachuful/shared';
 import { useGameStore } from '../store/useGameStore';
 import { FloatingBackButton } from './FloatingBackButton';
+import { RotateHint } from './RotateHint';
 import { VersionBanner } from './VersionBanner';
 
 const TIMER_OPTIONS = [0, 15, 30, 45, 60] as const;
@@ -21,6 +22,8 @@ const TIMER_OPTIONS = [0, 15, 30, 45, 60] as const;
 export function LobbyScreen() {
   const {
     roomState,
+    autoLandscapeEnabled,
+    setAutoLandscapeEnabled,
     updateSettings,
     startGame,
     kickPlayer,
@@ -120,7 +123,7 @@ export function LobbyScreen() {
       {/* Slim 1-row Top Bar (44-48px high, single line from 320px up) */}
       <header
         data-testid="lobby-top-bar"
-        className="w-full max-w-lg mx-auto pl-[52px] pr-1 min-h-[44px] max-h-[48px] flex items-center justify-end gap-2 shrink-0"
+        className="w-full max-w-lg mx-auto pl-[104px] pr-1 min-h-[44px] max-h-[48px] flex items-center justify-end gap-2 shrink-0"
       >
         <button
           type="button"
@@ -289,6 +292,33 @@ export function LobbyScreen() {
               </div>
             </div>
           )}
+
+          {/* Personal Setting: Auto Landscape (separate from host room rules, for every player) */}
+          <div className="px-3.5 py-1 border-t border-slate-100 flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <div className="text-sm font-semibold text-black">Auto landscape</div>
+              <div className="text-[11px] font-medium text-slate-500">
+                Fullscreen landscape on Android phones (saved on this device)
+              </div>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={autoLandscapeEnabled}
+              aria-label="Auto landscape"
+              data-testid="auto-landscape-toggle"
+              onClick={() => setAutoLandscapeEnabled(!autoLandscapeEnabled)}
+              className="min-w-[48px] min-h-[44px] flex items-center justify-end cursor-pointer shrink-0"
+            >
+              <span
+                className={`w-11 h-6 rounded-full p-0.5 transition-colors flex items-center ${
+                  autoLandscapeEnabled ? 'bg-[#4CBA63] justify-end' : 'bg-slate-300 justify-start'
+                }`}
+              >
+                <span className="w-5 h-5 rounded-full bg-white shadow" />
+              </span>
+            </button>
+          </div>
 
           {isAdmin && settingsOpen && (
             <div className="px-3.5 pb-3.5 pt-2 border-t border-slate-100 space-y-3 text-sm">
@@ -540,6 +570,8 @@ export function LobbyScreen() {
           </div>
         )}
       </footer>
+
+      <RotateHint />
     </div>
   );
 }

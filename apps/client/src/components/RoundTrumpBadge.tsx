@@ -30,26 +30,26 @@ export function RoundTrumpBadge({
   }, [roundNumber, trumpSuit]);
 
   return (
-    <div className="flex flex-col items-end gap-1.5 select-none">
-      <div className="text-xs sm:text-sm font-medium text-white drop-shadow">
-        Round: {roundNumber}/{totalRounds} · {cardsInRound} card{cardsInRound === 1 ? '' : 's'}
+    <div className="flex flex-col items-end gap-1 select-none">
+      <div className="text-[10px] sm:text-xs font-medium text-white drop-shadow whitespace-nowrap">
+        Rd {roundNumber}/{totalRounds} · {cardsInRound}c
       </div>
 
       <div
         data-testid="round-trump-badge"
-        className={`inline-flex items-center gap-2.5 bg-white text-black rounded-[30px] px-4 py-2 shadow-xl border border-black/15 ${
+        className={`inline-flex items-center gap-1.5 sm:gap-2 bg-white text-black rounded-[24px] px-2.5 py-1 sm:px-3.5 sm:py-1.5 shadow-xl border border-black/15 ${
           pulse ? 'animate-trump-pulse' : ''
         }`}
       >
-        <span className="text-xs sm:text-sm font-bold tracking-wider uppercase">TRUMP</span>
+        <span className="text-[10px] sm:text-xs font-bold tracking-wider uppercase">TRUMP</span>
         {trumpSuit ? (
           <SuitIcon
             suit={trumpSuit}
             color={SUIT_META[trumpSuit].inkColor}
-            className="w-6 h-6 sm:w-7 sm:h-7"
+            className="w-4 h-4 sm:w-6 sm:h-6"
           />
         ) : (
-          <span className="text-xs font-bold text-black/70">TBD</span>
+          <span className="text-[10px] sm:text-xs font-bold text-black/70">TBD</span>
         )}
       </div>
     </div>

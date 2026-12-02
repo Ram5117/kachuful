@@ -28,7 +28,7 @@ body {
 
 #root {
   background: transparent;
-  min-height: 100vh;
+  min-height: 100svh;
   min-height: 100dvh;
 }
 
@@ -43,7 +43,7 @@ body {
 .app-content {
   position: relative;
   z-index: 1;
-  min-height: 100vh;
+  min-height: 100svh;
   min-height: 100dvh;
 }
 
@@ -105,33 +105,110 @@ body {
 }
 
 .game-viewport {
-  height: 100vh;
+  height: 100svh;
   height: 100dvh;
   padding-top: env(safe-area-inset-top, 0px);
   padding-left: env(safe-area-inset-left, 0px);
   padding-right: env(safe-area-inset-right, 0px);
+  --avatar: clamp(40px, 12dvh, 60px);
+  --trick-card-w: clamp(44px, 7.5dvh, 72px);
+}
+
+.game-viewport[data-player-group="5-6"] {
+  --avatar: clamp(32px, 9.5dvh, 44px);
+  --trick-card-w: clamp(36px, 6.2dvh, 58px);
 }
 
 .hand-dock-safe {
-  padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px));
 }
 
 .hand-card-size {
-  height: clamp(86px, 21dvh, 144px);
+  height: clamp(84px, 21dvh, 144px);
   width: auto;
   aspect-ratio: 179 / 249;
-}
-
-@media (orientation: landscape) and (min-width: 640px) {
-  .hand-card-size {
-    height: clamp(90px, 28dvh, 200px);
-  }
 }
 
 .trick-card-size {
-  height: clamp(68px, 16dvh, 116px);
-  width: auto;
+  width: var(--trick-card-w, 44px);
+  height: auto;
   aspect-ratio: 179 / 249;
+}
+
+.table-portrait-flex {
+  display: flex;
+}
+
+.table-landscape-flex,
+.table-landscape-block {
+  display: none;
+}
+
+.hand-lane-pad {
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+@media (orientation: landscape) {
+  .table-portrait-flex {
+    display: none;
+  }
+
+  .table-landscape-flex {
+    display: flex;
+  }
+
+  .table-landscape-block {
+    display: block;
+  }
+
+  .hand-lane-pad {
+    padding-left: 120px;
+    padding-right: 120px;
+  }
+
+  .hand-card-size {
+    height: clamp(64px, 22dvh, 150px);
+  }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .game-viewport {
+    --trick-card-w: clamp(42px, 12.2dvh, 50px);
+  }
+
+  .game-viewport[data-player-group="5-6"] {
+    --trick-card-w: clamp(34px, 10dvh, 40px);
+  }
+
+  .hand-card-size {
+    height: clamp(60px, 21dvh, 92px);
+  }
+}
+
+@media (min-width: 900px) and (orientation: landscape) {
+  .hand-lane-pad {
+    padding-left: 184px;
+    padding-right: 184px;
+  }
+}
+
+@keyframes phone-rotate-hint {
+  0%,
+  20% {
+    transform: rotate(0deg);
+  }
+  55%,
+  80% {
+    transform: rotate(-90deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+.animate-phone-rotate {
+  animation: phone-rotate-hint 2.8s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

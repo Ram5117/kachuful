@@ -1,12 +1,15 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { ArrowRight, HelpCircle, Loader2, Plus, Users } from 'lucide-react';
+import { ArrowRight, Download, HelpCircle, Loader2, Plus, Users } from 'lucide-react';
 import { normalizeRoomCode, validatePlayerName } from '@kachuful/shared';
 import { useGameStore } from '../store/useGameStore';
+import { enterLandscapeFullscreenSync, exitLandscapeFullscreen } from '../lib/landscape';
+import { canInstallPwa, subscribePwaInstall, triggerPwaInstall } from '../lib/pwa';
 import { VersionBanner } from './VersionBanner';
 
 export function HomeScreen() {
   const {
     savedName,
+    autoLandscapeEnabled,
     createRoom,
     joinRoom,
     wakeServer,
@@ -18,6 +21,13 @@ export function HomeScreen() {
   const [name, setName] = useState(savedName);
   const [roomCode, setRoomCode] = useState('');
   const [showRules, setShowRules] = useState(false);
+  const [showInstall, setShowInstall] = useState(canInstallPwa);
+
+  useEffect(() => {
+    return subscribePwaInstall(() => {
+      setShowInstall(canInstallPwa());
+    });
+  }, []);
 
   useEffect(() => {
     void wakeServer();
@@ -38,31 +48,41 @@ export function HomeScreen() {
   const handleCreate = async (e: FormEvent) => {
     e.preventDefault();
     if (!nameValidation.valid) return;
+    // Request fullscreen synchronously inside the user tap before any await
+    void enterLandscapeFullscreenSync(autoLandscapeEnabled);
     clearError();
-    await createRoom(nameValidation.sanitized);
+    const ok = await createRoom(nameValidation.sanitized);
+    if (!ok) {
+      await exitLandscapeFullscreen();
+    }
   };
 
   const handleJoin = async (e: FormEvent) => {
     e.preventDefault();
     if (!nameValidation.valid || normalizedCode.length !== 5) return;
+    // Request fullscreen synchronously inside the user tap before any await
+    void enterLandscapeFullscreenSync(autoLandscapeEnabled);
     clearError();
-    await joinRoom(normalizedCode, nameValidation.sanitized);
+    const ok = await joinRoom(normalizedCode, nameValidation.sanitized);
+    if (!ok) {
+      await exitLandscapeFullscreen();
+    }
   };
 
   return (
     <div
       style={{
-        paddingTop: 'calc(24px + env(safe-area-inset-top, 0px))',
-        paddingBottom: 'calc(24px + env(safe-area-inset-bottom, 0px))',
+        paddingTop: 'calc(16px + env(safe-area-inset-top, 0px))',
+        paddingBottom: 'calc(16px + env(safe-area-inset-bottom, 0px))',
         paddingLeft: 'calc(16px + env(safe-area-inset-left, 0px))',
         paddingRight: 'calc(16px + env(safe-area-inset-right, 0px))',
       }}
       className="min-h-[100dvh] flex flex-col items-center justify-center"
     >
-      <div className="w-full max-w-md space-y-5">
-        <div className="text-center space-y-1.5">
-          <h1 className="text-4xl font-bold tracking-tight text-white">Kachuful</h1>
-          <p className="text-sm font-medium text-white/85">
+      <div className="w-full max-w-md space-y-3 sm:space-y-4">
+        <div className="text-center space-y-1">
+          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-white">Kachuful</h1>
+          <p className="text-xs sm:text-sm font-medium text-white/85">
             Predict your tricks, follow suit, and outsmart your friends.
           </p>
         </div>
@@ -158,6 +178,20 @@ export function HomeScreen() {
               <ArrowRight className="w-4 h-4" />
             </button>
           </form>
+
+          {showInstall && (
+            <div className="flex justify-center pt-0.5">
+              <button
+                type="button"
+                data-testid="install-app-btn"
+                onClick={() => void triggerPwaInstall()}
+                className="min-h-[40px] inline-flex items-center gap-1.5 px-3 text-xs font-bold text-[#000A3D] hover:underline cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" />
+                Install app
+              </button>
+            </div>
+          )}
 
           {serverWakeStatus === 'waking' && (
             <div

@@ -63,7 +63,9 @@ export function PlayingCard({
         animationDelay: variant === 'hand' && dealDelayMs > 0 ? `${dealDelayMs}ms` : undefined,
         ...style,
       }}
-      className={`relative block min-w-[44px] min-h-[44px] p-0 border-0 bg-transparent shrink-0 select-none transition-transform duration-150 focus:outline-none ${sizeClass} ${interactiveClass} ${animClass}`}
+      className={`relative block ${
+        compact ? '' : 'min-w-[44px] min-h-[44px]'
+      } p-0 border-0 bg-transparent shrink-0 select-none transition-transform duration-150 focus:outline-none ${sizeClass} ${interactiveClass} ${animClass}`}
     >
       {selected && (
         <span

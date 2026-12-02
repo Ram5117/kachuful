@@ -37,10 +37,29 @@ function resolveClientVersion(): string {
   return '1.0.0';
 }
 
+const appVersion = resolveClientVersion();
+
+function serviceWorkerVersionPlugin(version: string) {
+  return {
+    name: 'kachuful-sw-version',
+    writeBundle(options: { dir?: string }) {
+      const outDir = options.dir ? path.resolve(options.dir) : path.resolve(__dirname, 'dist');
+      const swPath = path.join(outDir, 'sw.js');
+      if (fs.existsSync(swPath)) {
+        const stamp = `${version}-${Date.now()}`;
+        const updated = fs
+          .readFileSync(swPath, 'utf8')
+          .replace(/__SW_CACHE_VERSION__/g, stamp);
+        fs.writeFileSync(swPath, updated, 'utf8');
+      }
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), serviceWorkerVersionPlugin(appVersion)],
   define: {
-    __APP_VERSION__: JSON.stringify(resolveClientVersion()),
+    __APP_VERSION__: JSON.stringify(appVersion),
   },
   server: {
     host: true,

@@ -66,12 +66,18 @@ export function ScorecardModal() {
   return (
     <div
       data-testid="scoreboard-backdrop"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-transparent px-3 py-4"
+      style={{
+        paddingTop: 'calc(12px + env(safe-area-inset-top, 0px))',
+        paddingBottom: 'calc(12px + env(safe-area-inset-bottom, 0px))',
+        paddingLeft: 'calc(12px + env(safe-area-inset-left, 0px))',
+        paddingRight: 'calc(12px + env(safe-area-inset-right, 0px))',
+      }}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-transparent"
       onClick={handleClose}
     >
       <div
         data-testid="scoreboard-card"
-        className="relative w-[92vw] max-w-md max-h-[60dvh] flex flex-col rounded-3xl bg-white text-black shadow-[0_14px_42px_rgba(0,0,0,0.6)] overflow-hidden"
+        className="relative w-[min(92vw,448px)] max-h-[84dvh] sm:max-h-[76dvh] flex flex-col rounded-3xl bg-white text-black shadow-[0_14px_42px_rgba(0,0,0,0.6)] overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Compact Header */}
